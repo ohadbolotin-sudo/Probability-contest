@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SportsPredict – Probability Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #080e1f;
+      --navy-mid: #0d1630;
+      --navy-card: #111c35;
+      --navy-border: #1e2d4d;
+      --blue: #2563eb;
+      --blue-light: #3b82f6;
+      --blue-glow: rgba(37,99,235,0.18);
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --white: #ffffff;
+      --off-white: #e8edf5;
+      --muted: #8494b0;
+      --green: #22c55e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(8,14,31,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--navy-border);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-brand .bolt {
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      background: var(--blue);
+      color: var(--white) !important;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.2s, transform 0.15s !important;
+    }
+
+    .nav-cta:hover { background: var(--blue-light) !important; transform: translateY(-1px); }
+
+    .presented-by {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .jump-logo {
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--white);
+      letter-spacing: -0.5px;
+    }
+
+    .jump-logo span { color: #e53e3e; }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 100px 60px 80px;
+      display: grid;
+      grid-template-columns: 55% 45%;
+      gap: 0;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-left {
+      text-align: left;
+    }
+
+    .hero-right {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .hero-app-mockup {
+      width: 260px;
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-app-mockup img {
+      width: 100%;
+      display: block;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(37,99,235,0.22) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(245,158,11,0.08) 0%, transparent 60%),
+        var(--navy);
+      z-index: 0;
+    }
+
+    /* CSS-only pitch lines via pseudo-element - no layout impact */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 1440 900' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='320' y='100' width='800' height='700' rx='4' stroke='white' stroke-width='1.5'/%3E%3Cline x1='720' y1='100' x2='720' y2='800' stroke='white' stroke-width='1.5'/%3E%3Ccircle cx='720' cy='450' r='120' stroke='white' stroke-width='1.5'/%3E%3Crect x='520' y='100' width='400' height='120' rx='2' stroke='white' stroke-width='1'/%3E%3Crect x='520' y='680' width='400' height='120' rx='2' stroke='white' stroke-width='1'/%3E%3Ccircle cx='720' cy='450' r='6' fill='white' opacity='0.3'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.05;
+      pointer-events: none;
+    }
+
+    /* Animated pitch lines */
+    .pitch-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.05;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .pitch-lines svg {
+      width: 100%;
+      height: auto;
+      min-height: 60%;
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.35);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 20px;
+      align-self: flex-start;
+    }
+
+    .hero-eyebrow .dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 3.2vw, 46px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -1px;
+      max-width: 100%;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .hero h1 .italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--blue-light);
+    }
+
+    .hero h1 .gold { color: var(--gold); }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--off-white);
+      max-width: 100%;
+      line-height: 1.65;
+      margin: 0 0 8px;
+      font-weight: 400;
+      text-align: left;
+    }
+
+    .hero-disclaimer {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      text-align: left;
+    }
+
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      margin-bottom: 36px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: var(--white);
+      padding: 13px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(37,99,235,0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(37,99,235,0.5);
+    }
+
+    .btn-ghost {
+      color: var(--off-white);
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--navy-border);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      background: transparent;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--blue-light);
+      color: var(--white);
+    }
+
+    /* ─── COUNTDOWN ─── */
+    .countdown-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .countdown-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .countdown {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .countdown-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .countdown-digit {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.3s;
+    }
+
+    .countdown-unit span {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .countdown-sep {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy-border);
+      margin-bottom: 18px;
+    }
+
+    /* ─── SECTION SHARED ─── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 100px 40px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .section-h2 {
+      font-size: clamp(32px, 4.5vw, 52px);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1.08;
+      margin-bottom: 20px;
+    }
+
+    .section-h2 .italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--blue-light);
+    }
+
+    .section-body {
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 520px;
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--navy-border), transparent);
+      margin: 0 40px;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 60px;
+    }
+
+    .how-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .how-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-4px);
+    }
+
+    .how-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .how-card:hover::before { opacity: 1; }
+
+    .how-step {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--blue-light);
+      text-transform: uppercase;
+    }
+
+    .how-card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .how-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .how-card .app-thumb {
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 8px;
+      background: var(--navy-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 220px;
+    }
+
+    .how-card .app-thumb img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+
+    /* ─── MATCH DEMO (Interactive) ─── */
+    .demo-section {
+      background: var(--navy-mid);
+    }
+
+    .demo-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 100px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .demo-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .demo-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 100px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .open-pill .dot {
+      width: 5px; height: 5px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+
+    .match-timer {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .match-teams {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .team-flag {
+      font-size: 48px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    }
+
+    .team-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--off-white);
+    }
+
+    .vs-badge {
+      background: var(--navy-mid);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .question-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+    }
+
+    .odds-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .odds-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .odds-chip {
+      background: var(--blue);
+      color: var(--white);
+      font-size: 22px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 10px;
+      letter-spacing: -0.5px;
+      transition: background 0.2s;
+    }
+
+    .slider-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-track {
+      position: relative;
+      height: 6px;
+      background: var(--navy-border);
+      border-radius: 100px;
+      cursor: pointer;
+    }
+
+    .slider-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, var(--blue), var(--blue-light));
+      border-radius: 100px;
+      width: 43%;
+      transition: width 0.1s;
+    }
+
+    .slider-thumb {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px; height: 20px;
+      background: var(--white);
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      cursor: grab;
+      left: 43%;
+      transition: left 0.1s;
+    }
+
+    .slider-thumb:active { cursor: grabbing; }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .confirm-btn {
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .confirm-btn:hover {
+      background: var(--blue-light);
+      transform: translateY(-1px);
+    }
+
+    .demo-text .section-body {
+      margin-bottom: 28px;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--off-white);
+      line-height: 1.5;
+    }
+
+    .feature-icon {
+      width: 28px; height: 28px;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.3);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ─── PRIZE SECTION ─── */
+    .prize-section {
+      background: linear-gradient(135deg, #0a0f20 0%, #0d1630 50%, #0a0f20 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prize-section::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .prize-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 100px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .prize-card {
+      background: linear-gradient(135deg, var(--navy-card), #0d1a35);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 24px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prize-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+    }
+
+    .prize-amount {
+      font-size: clamp(48px, 6vw, 72px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .prize-amount-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .prize-desc {
+      font-size: 15px;
+      color: var(--off-white);
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+
+    .prize-disclaimer {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .jump-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--off-white);
+      margin-bottom: 24px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .prize-section .section-h2 .italic { color: var(--gold-light); }
+
+    .prize-section .section-h2 {
+      font-size: clamp(26px, 3.2vw, 42px);
+    }
+
+    .prize-features {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .prize-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .prize-feature-icon {
+      width: 44px; height: 44px;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .prize-feature-text h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .prize-feature-text p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ─── LEADERBOARD PREVIEW ─── */
+    .lb-section {
+      background: var(--navy-mid);
+    }
+
+    .lb-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 100px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .lb-preview {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .lb-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--navy-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lb-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .lb-live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .lb-tabs {
+      display: flex;
+      padding: 12px 24px;
+      gap: 8px;
+      border-bottom: 1px solid var(--navy-border);
+    }
+
+    .lb-tab {
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lb-tab.active {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .lb-tab:not(.active) {
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(30,45,77,0.5);
+      gap: 14px;
+      transition: background 0.15s;
+    }
+
+    .lb-row:hover { background: rgba(37,99,235,0.05); }
+
+    .lb-row:last-child { border-bottom: none; }
+
+    .lb-rank {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      width: 24px;
+      text-align: center;
+    }
+
+    .lb-rank.gold { color: var(--gold); }
+    .lb-rank.silver { color: #94a3b8; }
+    .lb-rank.bronze { color: #cd7c2f; }
+
+    .lb-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--navy-mid);
+      border: 1px solid var(--navy-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-light);
+    }
+
+    .lb-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .lb-flag { font-size: 16px; }
+
+    .lb-score {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--blue-light);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-coming-soon {
+      padding: 20px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      border-top: 1px solid var(--navy-border);
+    }
+
+    /* ─── TOOLS SECTION ─── */
+    .tools-section {
+      background: var(--navy);
+    }
+
+    .tools-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 80px 40px;
+      text-align: center;
+    }
+
+    .tools-inner .section-label,
+    .tools-inner .section-h2 {
+      text-align: center;
+    }
+
+    .tools-inner .section-h2 {
+      margin: 0 auto 12px;
+    }
+
+    .tools-inner .section-body {
+      margin: 0 auto 40px;
+      text-align: center;
+    }
+
+    .tools-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .tool-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 100px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--off-white);
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+      cursor: default;
+    }
+
+    .tool-pill:hover {
+      border-color: var(--blue-light);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .tool-pill .icon { font-size: 16px; }
+
+    /* ─── FAQ ─── */
+    .faq-section {
+      background: var(--navy-mid);
+    }
+
+    .faq-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 100px 40px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--navy-border);
+    }
+
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--off-white);
+      gap: 16px;
+      transition: color 0.2s;
+    }
+
+    .faq-question:hover { color: var(--white); }
+
+    .faq-toggle {
+      width: 28px; height: 28px;
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .faq-item.open .faq-toggle {
+      transform: rotate(45deg);
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .faq-answer {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.7;
+      padding: 0 0 20px;
+      display: none;
+    }
+
+    .faq-item.open .faq-answer { display: block; }
+
+    /* ─── FINAL CTA ─── */
+    .final-cta {
+      background: linear-gradient(135deg, #060c1a 0%, #0b1428 50%, #060c1a 100%);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .final-cta::before {
+      content: '';
+      position: absolute;
+      bottom: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 900px; height: 600px;
+      background: radial-gradient(ellipse, rgba(37,99,235,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .final-cta-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 120px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .final-cta .section-label { text-align: center; }
+
+    .final-cta h2 {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1.08;
+      margin-bottom: 20px;
+    }
+
+    .final-cta h2 .italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--blue-light);
+    }
+
+    .final-cta p {
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    .final-cta .hero-ctas { margin-bottom: 32px; }
+
+    .final-cta .countdown-wrapper { margin-top: 0; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--navy);
+      border-top: 1px solid var(--navy-border);
+      padding: 48px 40px;
+    }
+
+    .footer-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+    }
+
+    .footer-brand p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: 12px;
+      max-width: 260px;
+    }
+
+    .footer-col h4 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col a {
+      font-size: 14px;
+      color: var(--off-white);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover { color: var(--white); }
+
+    .footer-bottom {
+      max-width: 1160px;
+      margin: 32px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--navy-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-powered {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ─── SOCCER BALL ANIMATION ─── */
+    .ball-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 40px;
+      overflow: hidden;
+    }
+
+    .ball-divider .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--navy-border), transparent);
+    }
+
+    .ball-icon {
+      font-size: 20px;
+      animation: spin-ball 6s linear infinite;
+    }
+
+    @keyframes spin-ball {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      background: var(--navy-card);
+      border-top: 1px solid var(--navy-border);
+      border-bottom: 1px solid var(--navy-border);
+    }
+
+    .stats-bar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 20px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--white);
+    }
+
+    .stat-number .accent { color: var(--blue-light); }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 40px;
+      background: var(--navy-border);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .how-grid { grid-template-columns: 1fr; }
+      .demo-inner, .prize-inner, .lb-inner, .faq-inner { grid-template-columns: 1fr; gap: 40px; }
+      .section-inner, .tools-inner { padding: 60px 20px; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .stats-bar-inner { flex-wrap: wrap; gap: 24px; }
+      .stat-divider { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-brand">
+      <span class="bolt">⚡</span>
+      <span>SportsPredict</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#demo">Try it</a></li>
+      <li><a href="#prize">The Prize</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="https://play.sportspredict.com/" class="nav-cta">Enter Free →</a></li>
+    </ul>
+    <div class="presented-by">
+      <span>Fellowship by</span>
+      <span class="jump-logo">Jump <span>TRADING</span></span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="dot"></span>
+          Free Global Competition · June 11 Kickoff
+        </div>
+        <h1>
+          Predict the 2026 Tournament. <span class="italic">Earn the chance</span> to manage a <span class="gold">$1,000,000</span> portfolio.
+        </h1>
+        <p class="hero-sub">
+          Join the free global Probability Challenge and price the odds on every match. The most accurate forecaster wins the opportunity to manage a $1M trading portfolio with Jump Trading!
+        </p>
+        <p class="hero-disclaimer">Subject to eligibility and compliance review.</p>
+        <div class="hero-ctas">
+          <a href="https://play.sportspredict.com/" class="btn-primary">Enter for Free →</a>
+          <a href="#how" class="btn-ghost">How it works</a>
+        </div>
+        <div class="countdown-wrapper">
+          <span class="countdown-label">⚡ Kickoff · June 11, 2026</span>
+          <div class="countdown">
+            <div class="countdown-unit">
+              <div class="countdown-digit" id="cd-days">20</div>
+              <span>Days</span>
+            </div>
+            <span class="countdown-sep">:</span>
+            <div class="countdown-unit">
+              <div class="countdown-digit" id="cd-hours">06</div>
+              <span>Hours</span>
+            </div>
+            <span class="countdown-sep">:</span>
+            <div class="countdown-unit">
+              <div class="countdown-digit" id="cd-mins">31</div>
+              <span>Min</span>
+            </div>
+            <span class="countdown-sep">:</span>
+            <div class="countdown-unit">
+              <div class="countdown-digit" id="cd-secs">18</div>
+              <span>Sec</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-app-mockup">
+          <img src="assets/app-ingame.png" alt="SportsPredict app" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stats-bar-inner">
+      <div class="stat-item">
+        <span class="stat-number"><span class="accent">48</span></span>
+        <span class="stat-label">Nations</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number"><span class="accent">104</span></span>
+        <span class="stat-label">Matches</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number"><span class="accent">1,000+</span></span>
+        <span class="stat-label">Probability Questions</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number"><span class="accent">39</span></span>
+        <span class="stat-label">Days of Competition</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number"><span class="accent">$0</span></span>
+        <span class="stat-label">Entry Fee</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE DEMO -->
+  <section class="demo-section" id="demo">
+    <div class="demo-inner">
+      <div class="demo-text">
+        <span class="section-label">Try it</span>
+        <h2 class="section-h2">Don't pick a winner. <span class="italic">Price the probability.</span></h2>
+        <p class="section-body">Drag the slider. There's no right answer in the moment - what matters is accuracy, on average, across hundreds of questions.</p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">✓</div>
+            Accuracy wins. The more honest your forecast, the higher you climb.
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">✓</div>
+            No single lucky pick wins a tournament. Consistency is the edge.
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">✓</div>
+            Use any tool, model, or source. We score the forecast, not the method.
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card-header">
+          <div class="open-pill"><span class="dot"></span> Open</div>
+          <span class="match-timer">⏱ 54D 06H 32M</span>
+        </div>
+
+        <div class="match-teams">
+          <div class="team">
+            <span class="team-flag">🇮🇹</span>
+            <span class="team-name">Italy</span>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="team">
+            <span class="team-flag">🇪🇸</span>
+            <span class="team-name">Spain</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="question-label">Question 1 / 10</div>
+          <div class="question-text">Will Italy beat Spain by game end?</div>
+        </div>
+
+        <div class="odds-display">
+          <span class="odds-label">Your Odds</span>
+          <div class="odds-chip" id="odds-display">43%</div>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-track" id="slider-track">
+            <div class="slider-fill" id="slider-fill"></div>
+            <div class="slider-thumb" id="slider-thumb"></div>
+          </div>
+          <div class="slider-labels">
+            <span>0%</span>
+            <span id="slider-mid-label">43%</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <button class="confirm-btn" onclick="confirmProbability()">Confirm Probability →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIZE SECTION -->
+  <section class="prize-section" id="prize">
+    <div class="prize-inner">
+      <div>
+        <span class="section-label">The Prize</span>
+        <h2 class="section-h2">The Jump Trading <span class="italic">Probability Fellowship.</span></h2>
+        <p class="section-body" style="margin-bottom: 32px;">Jump Trading built one of the world's top quant firms by finding people who think in probabilities, not pedigrees. They're putting their money where their mouth is.</p>
+
+        <div class="prize-features">
+          <div class="prize-feature">
+            <div class="prize-feature-icon">🏆</div>
+            <div class="prize-feature-text">
+              <h4>No résumé required</h4>
+              <p>Your score is the credential. Hard to fake and yours to keep.</p>
+            </div>
+          </div>
+          <div class="prize-feature">
+            <div class="prize-feature-icon">🌍</div>
+            <div class="prize-feature-text">
+              <h4>Open to anyone, anywhere</h4>
+              <p>The world's biggest soccer stage. The most level playing field in finance.</p>
+            </div>
+          </div>
+          <div class="prize-feature">
+            <div class="prize-feature-icon">📈</div>
+            <div class="prize-feature-text">
+              <h4>A verifiable edge</h4>
+              <p>Prove your predictive skill on a global stage, in front of one of the world's top trading firms.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prize-card">
+        <div class="jump-badge">Fellowship by Jump Trading</div>
+        <div class="prize-amount">$1,000,000</div>
+        <div class="prize-amount-label">Trading Portfolio Opportunity</div>
+        <p class="prize-desc">
+          The top scorer earns the chance to work alongside Jump Trading as it manages a supervised, risk-controlled $1,000,000 sports-markets trading portfolio.
+        </p>
+        <p class="prize-disclaimer">Subject to eligibility and compliance review. See full terms at sportspredict.com.</p>
+        <br/>
+        <a href="https://play.sportspredict.com/" class="btn-primary" style="width:100%; justify-content:center; margin-top:8px;">Enter for Free →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD PREVIEW -->
+  <section class="lb-section">
+    <div class="lb-inner">
+      <div>
+        <span class="section-label">Leaderboard</span>
+        <h2 class="section-h2">A global competition. <span class="italic">Where will you rank?</span></h2>
+        <p class="section-body" style="margin-bottom: 24px;">The global leaderboard opens on June 11. Every match, every question, every forecast counts toward your rank. This is what it will look like.</p>
+        <a href="https://play.sportspredict.com/" class="btn-primary" style="display:inline-flex;">Claim Your Spot →</a>
+      </div>
+
+      <div class="lb-preview">
+        <div class="lb-header">
+          <span class="lb-title">Leaderboard</span>
+          <div class="lb-live">
+            <span style="width:6px;height:6px;background:#f59e0b;border-radius:50%;display:inline-block;"></span>
+            Opens June 11
+          </div>
+        </div>
+        <div class="lb-tabs">
+          <div class="lb-tab active">Global</div>
+          <div class="lb-tab">By Country</div>
+          <div class="lb-tab">Friends</div>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank gold">1</span>
+          <div class="lb-avatar">AV</div>
+          <span class="lb-name">Aaron Trent Voss</span>
+          <span class="lb-flag">🇮🇹</span>
+          <span class="lb-score">98.71</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank silver">2</span>
+          <div class="lb-avatar">TR</div>
+          <span class="lb-name">Tomas Restrepo</span>
+          <span class="lb-flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>
+          <span class="lb-score">97.32</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank bronze">3</span>
+          <div class="lb-avatar">AT</div>
+          <span class="lb-name">Aiko Tanaka</span>
+          <span class="lb-flag">🇯🇵</span>
+          <span class="lb-score">94.14</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank">4</span>
+          <div class="lb-avatar">OB</div>
+          <span class="lb-name">Olamide Bankole</span>
+          <span class="lb-flag">🇳🇬</span>
+          <span class="lb-score">91.02</span>
+        </div>
+        <div class="lb-row">
+          <span class="lb-rank">5</span>
+          <div class="lb-avatar">LW</div>
+          <span class="lb-name">Ling Wei</span>
+          <span class="lb-flag">🇨🇳</span>
+          <span class="lb-score">88.41</span>
+        </div>
+        <div class="lb-coming-soon">Preview only · Live rankings begin June 11</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="tools-section">
+    <div class="tools-inner">
+      <span class="section-label">Research</span>
+      <h2 class="section-h2" style="text-align:center;">Use <span class="italic">anything</span> you want.</h2>
+      <p class="section-body" style="text-align:center; margin: 0 auto 40px;">We score the forecast, not how you got there. Bring every tool, model, or source you have - public information is fair game.</p>
+      <div class="tools-grid">
+        <div class="tool-pill"><span class="icon">📰</span> Team news</div>
+        <div class="tool-pill"><span class="icon">🩹</span> Injury reports</div>
+        <div class="tool-pill"><span class="icon">🌦</span> Weather data</div>
+        <div class="tool-pill"><span class="icon">📊</span> Betting markets</div>
+        <div class="tool-pill"><span class="icon">🧮</span> Statistical models</div>
+        <div class="tool-pill"><span class="icon">🤖</span> AI tools</div>
+        <div class="tool-pill"><span class="icon">🎙</span> Expert analysis</div>
+        <div class="tool-pill"><span class="icon">📈</span> Historical data</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="section-inner">
+      <span class="section-label">How it works</span>
+      <h2 class="section-h2">Three steps to <span class="italic">prove your edge.</span></h2>
+      <p class="section-body">No résumé. No school. No background required. Anyone can enter. Anyone can win.</p>
+
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="how-step">01 — Join</span>
+          <h3>Sign up in under a minute.</h3>
+          <p>Free entry, no credit card required. Verify you're eligible and you're in - competing on every match from the first whistle.</p>
+          <div class="app-thumb">
+            <img src="assets/app-walkthrough.png" alt="App onboarding" />
+          </div>
+        </div>
+        <div class="how-card">
+          <span class="how-step">02 — Predict</span>
+          <h3>Price the odds, not the winner.</h3>
+          <p>For each match, use the slider to assign probabilities. Will Italy beat Spain? You decide the number. Accuracy over time is what wins.</p>
+          <div class="app-thumb">
+            <img src="assets/app-ingame.png" alt="In-game prediction" />
+          </div>
+        </div>
+        <div class="how-card">
+          <span class="how-step">03 — Compete</span>
+          <h3>Climb the global leaderboard.</h3>
+          <p>Your score builds across the full tournament. Knockout matches count more. The most accurate forecaster at the end takes the prize.</p>
+          <div class="app-thumb">
+            <img src="assets/app-leaderboard.png" alt="Leaderboard" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ball-divider">
+    <div class="line"></div>
+    <span class="ball-icon">⚽</span>
+    <div class="line"></div>
+  </div>
+
+  <!-- FAQ -->
+  <section class="faq-section" id="faq">
+    <div class="faq-inner">
+      <div>
+        <span class="section-label">FAQ</span>
+        <h2 class="section-h2">Plain <span class="italic">answers.</span></h2>
+        <p class="section-body" style="margin-top: 16px;">Got a question we haven't covered? <a href="mailto:hello@sportspredict.com" style="color:var(--blue-light);">Email the team.</a></p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            Is the Challenge really free?
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-answer">Yes - completely. No entry fee, no credit card needed. Sign up on SportsPredict, verify you're eligible, and you can start submitting probability forecasts on every match in the tournament.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            What does the top scorer actually earn?
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-answer">The top scorer earns the chance to work alongside Jump Trading as it manages a supervised, risk-controlled $1,000,000 sports-markets trading portfolio. This is subject to eligibility and compliance review - full details are in the terms of contest.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            Is my money at risk?
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-answer">No. This is not a betting platform. There is no entry fee and no financial risk to participants. You are forecasting probabilities, not placing wagers.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            How does scoring work?
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-answer">Your score is based on how accurate your probability forecasts are compared to the field, across the full tournament. Later rounds count more. Full scoring details are available on the How it Works page.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            How often do I have to play?
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-answer">You can submit forecasts for any match before it kicks off. The more matches you forecast, the more questions you answer, and the more your score can grow. There is no minimum requirement, but consistency helps.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            Why probability forecasting, not a bracket?
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-answer">Brackets reward luck. Probability forecasting rewards skill. By assigning odds instead of picking winners, the best forecaster over hundreds of questions will rise to the top - not the person who got lucky on one upset.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta">
+    <div class="final-cta-inner">
+      <span class="section-label">June 11 · Kickoff</span>
+      <h2>The first whistle <span class="italic">is coming.</span></h2>
+      <p>Enter free. Price the probabilities. Climb the global leaderboard. The most accurate forecaster earns the chance to manage a $1,000,000 trading portfolio with Jump Trading.</p>
+      <div class="hero-ctas">
+        <a href="https://play.sportspredict.com/" class="btn-primary">Enter for Free →</a>
+        <a href="#how" class="btn-ghost">How it works</a>
+      </div>
+      <div class="countdown-wrapper">
+        <span class="countdown-label">Time until kickoff</span>
+        <div class="countdown">
+          <div class="countdown-unit">
+            <div class="countdown-digit" id="cd2-days">20</div>
+            <span>Days</span>
+          </div>
+          <span class="countdown-sep">:</span>
+          <div class="countdown-unit">
+            <div class="countdown-digit" id="cd2-hours">06</div>
+            <span>Hours</span>
+          </div>
+          <span class="countdown-sep">:</span>
+          <div class="countdown-unit">
+            <div class="countdown-digit" id="cd2-mins">31</div>
+            <span>Min</span>
+          </div>
+          <span class="countdown-sep">:</span>
+          <div class="countdown-unit">
+            <div class="countdown-digit" id="cd2-secs">18</div>
+            <span>Sec</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#" class="nav-brand" style="text-decoration:none;">
+          <span class="bolt">⚡</span>
+          <span>SportsPredict</span>
+        </a>
+        <p>A free, global probability contest running the length of the 2026 tournament. Powered by SportsPredict. Fellowship by Jump Trading.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Play</h4>
+        <ul>
+          <li><a href="#">Enter free</a></li>
+          <li><a href="#">How it works</a></li>
+          <li><a href="#">Try a question</a></li>
+          <li><a href="#">Leaderboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>About</h4>
+        <ul>
+          <li><a href="#">The prize</a></li>
+          <li><a href="#">Scoring FAQ</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Terms of contest</a></li>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Eligibility</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 SportsPredict · Kickoff June 11</span>
+      <div class="footer-powered">
+        <span>Powered by <strong>SportsPredict.com</strong></span>
+        <span>·</span>
+        <span>Fellowship by <strong>Jump Trading</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ─── COUNTDOWN TIMER ───
+    function getKickoffDate() {
+      return new Date('2026-06-11T19:00:00Z');
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const kickoff = getKickoffDate();
+      const diff = kickoff - now;
+
+      if (diff <= 0) {
+        ['cd-days','cd-hours','cd-mins','cd-secs','cd2-days','cd2-hours','cd2-mins','cd2-secs'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '00';
+        });
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      const pad = n => String(n).padStart(2, '0');
+
+      ['cd-days','cd2-days'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = pad(days); });
+      ['cd-hours','cd2-hours'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = pad(hours); });
+      ['cd-mins','cd2-mins'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = pad(mins); });
+      ['cd-secs','cd2-secs'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = pad(secs); });
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ─── INTERACTIVE SLIDER ───
+    let sliderValue = 43;
+    const track = document.getElementById('slider-track');
+    const fill = document.getElementById('slider-fill');
+    const thumb = document.getElementById('slider-thumb');
+    const oddsDisplay = document.getElementById('odds-display');
+    const midLabel = document.getElementById('slider-mid-label');
+
+    function updateSlider(pct) {
+      sliderValue = Math.max(0, Math.min(100, Math.round(pct)));
+      fill.style.width = sliderValue + '%';
+      thumb.style.left = sliderValue + '%';
+      oddsDisplay.textContent = sliderValue + '%';
+      midLabel.textContent = sliderValue + '%';
+    }
+
+    function getSliderPct(e, el) {
+      const rect = el.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      return ((clientX - rect.left) / rect.width) * 100;
+    }
+
+    let dragging = false;
+
+    thumb.addEventListener('mousedown', e => { dragging = true; e.preventDefault(); });
+    track.addEventListener('mousedown', e => { updateSlider(getSliderPct(e, track)); dragging = true; });
+    document.addEventListener('mousemove', e => { if (dragging) updateSlider(getSliderPct(e, track)); });
+    document.addEventListener('mouseup', () => { dragging = false; });
+
+    thumb.addEventListener('touchstart', e => { dragging = true; e.preventDefault(); }, { passive: false });
+    track.addEventListener('touchstart', e => { updateSlider(getSliderPct(e, track)); dragging = true; }, { passive: false });
+    document.addEventListener('touchmove', e => { if (dragging) updateSlider(getSliderPct(e, track)); }, { passive: false });
+    document.addEventListener('touchend', () => { dragging = false; });
+
+    updateSlider(43);
+
+    function confirmProbability() {
+      const btn = document.querySelector('.confirm-btn');
+      btn.textContent = '✓ Locked in at ' + sliderValue + '%';
+      btn.style.background = '#16a34a';
+      setTimeout(() => {
+        btn.textContent = 'Confirm Probability →';
+        btn.style.background = '';
+      }, 2000);
+    }
+
+    // ─── FAQ ACCORDION ───
+    function toggleFaq(el) {
+      const item = el.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    }
+
+    // ─── SCROLL ANIMATIONS ───
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.how-card, .prize-feature, .tool-pill, .stat-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
